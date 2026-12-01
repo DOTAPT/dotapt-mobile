@@ -1,13 +1,13 @@
 export const colors = {
-    primary: '#2563EB',
-    background: '#FFFFFF',
-    surface: '#F8FAFC',
+    primary: '#F03543',
+    background: '#0A0E13',
+    surface: '#171C23',
 
-    text: '#111827',
-    textSecondary: '#6B7280',
+    text: '#F5F5F3',
+    textSecondary: '#969AA3',
 
-    border: '#E5E7EB',
+    border: '#363C45',
 
-    error: '#EF4444',
+    error: '#FF7782',
     success: '#22C55E',
 } as const;

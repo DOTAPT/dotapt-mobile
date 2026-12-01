@@ -1,5 +1,10 @@
 import { RootNavigator } from './navigation';
+import { AppProviders } from './providers/AppProviders';
 
 export const App = () => {
-    return <RootNavigator />;
+    return (
+        <AppProviders>
+            <RootNavigator />
+        </AppProviders>
+    );
 };
