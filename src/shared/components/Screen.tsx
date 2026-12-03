@@ -20,7 +20,7 @@ export const Screen = ({
             <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
                 {scroll ? (
                     <ScrollView
-                        contentContainerStyle={styles.content}
+                        contentContainerStyle={[styles.content, styles.webContent]}
                         keyboardShouldPersistTaps="handled"
                         keyboardDismissMode="on-drag"
                         showsVerticalScrollIndicator={false}
@@ -28,7 +28,7 @@ export const Screen = ({
                         {children}
                     </ScrollView>
                 ) : (
-                    <View style={[styles.content, styles.root]}>{children}</View>
+                    <View style={[styles.content, styles.webContent, styles.root]}>{children}</View>
                 )}
             </KeyboardAvoidingView>
         </SafeAreaView>
@@ -37,4 +37,5 @@ export const Screen = ({
 const styles = StyleSheet.create({
     root: { flex: 1 },
     content: { flexGrow: 1, paddingHorizontal: 18, paddingBottom: 24 },
+    webContent: Platform.select({ web: { width: '100%', maxWidth: 640, alignSelf: 'center' }, default: {} }),
 });
