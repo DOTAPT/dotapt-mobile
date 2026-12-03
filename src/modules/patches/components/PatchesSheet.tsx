@@ -38,7 +38,7 @@ export const PatchesSheet = ({ visible, onClose }: { visible: boolean; onClose: 
             <Screen auth>
                 <Header title="Сведения о патчах" onBack={onClose} />
                 <Notice text="Демонстрационные версии. Актуальные сведения будут поступать с бэкенда." />
-                {feedback && <Notice text={feedback} error />}
+                {!!feedback && <Notice text={feedback} error />}
                 {query.isPending ? (
                     <Loading />
                 ) : !query.data ? (
