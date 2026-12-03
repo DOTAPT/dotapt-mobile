@@ -18,6 +18,7 @@ Android — основная платформа; native-проверки на у
 npm run type-check
 npm run lint
 npm run format:check
+npm test
 ```
 
 Настройки описаны в `.env.example`. Mock включён по умолчанию и не требует сервера.
