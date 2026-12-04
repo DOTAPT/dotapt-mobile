@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Loading, RefreshStatus } from '@/shared/compone
 import { Icon, Panel, Text } from '@/shared/ui';
 import { useSectionNavigation } from '@/shared/hooks/useAppNavigation';
 import { colors } from '@/styles';
+import { env } from '@/api';
 import { useBuild } from '../hooks/useBuilds';
 export const BuildScreen = () => {
     const {
@@ -44,37 +45,64 @@ export const BuildScreen = () => {
                         <EmptyState title="Предметы не указаны" />
                     ) : (
                         <View style={styles.items}>
-                            {build.items.map((item) => (
-                                <Image
-                                    key={item.id}
-                                    source={item.image}
-                                    accessibilityLabel={item.name}
-                                    cachePolicy="memory-disk"
-                                    style={styles.item}
-                                />
-                            ))}
+                            {build.items
+                                .filter(
+                                    (item, index, list) => list.findIndex((entry) => entry.id === item.id) === index,
+                                )
+                                .map((item) => (
+                                    <Image
+                                        key={item.id}
+                                        source={item.image}
+                                        accessibilityLabel={item.name}
+                                        cachePolicy="memory-disk"
+                                        style={styles.item}
+                                    />
+                                ))}
                         </View>
                     )}
                     <Text style={styles.heading}>ПОРЯДОК ПОКУПКИ</Text>
                     {!build.items.length ? (
                         <Text style={styles.muted}>Нет данных</Text>
                     ) : (
-                        <View style={styles.purchase}>
+                        <View style={build.matchHistory ? styles.history : styles.purchase}>
                             {build.items.map((item, index) => (
-                                <View key={item.id} style={styles.purchaseItem}>
+                                <View
+                                    key={`${item.id}:${index}`}
+                                    style={build.matchHistory ? styles.historyRow : styles.purchaseItem}
+                                >
                                     <Image
                                         source={item.image}
                                         accessibilityLabel={`${index + 1}. ${item.name}`}
                                         cachePolicy="memory-disk"
-                                        style={styles.smallItem}
+                                        style={build.matchHistory ? styles.historyImage : styles.smallItem}
                                     />
-                                    {index < build.items.length - 1 && <Icon name="chevron" size={12} />}
+                                    {build.matchHistory ? (
+                                        <Text style={styles.historyText}>
+                                            #{item.order} · {item.name} ·{' '}
+                                            {item.time !== undefined
+                                                ? (item.time < 0 ? '−' : '') +
+                                                  Math.floor(Math.abs(item.time) / 60) +
+                                                  ':' +
+                                                  String(Math.abs(item.time) % 60).padStart(2, '0')
+                                                : 'Время не указано'}
+                                        </Text>
+                                    ) : (
+                                        index < build.items.length - 1 && <Icon name="chevron" size={12} />
+                                    )}
                                 </View>
                             ))}
                         </View>
                     )}
-                    <Text style={styles.heading}>ПРОКАЧКА СПОСОБНОСТЕЙ</Text>
-                    {!build.abilities.length ? (
+                    <Text style={styles.heading}>
+                        {build.matchHistory ? 'ПОРЯДОК ВЫБОРА СПОСОБНОСТЕЙ' : 'ПРОКАЧКА СПОСОБНОСТЕЙ'}
+                    </Text>
+                    {build.matchHistory &&
+                        build.matchHistory.abilities.map((ability) => (
+                            <Text key={ability.order} style={styles.historyText}>
+                                #{ability.order} · {ability.name?.replace(/_/g, ' ') ?? 'Способность #' + ability.id}
+                            </Text>
+                        ))}
+                    {build.matchHistory?.abilities.length ? null : !build.abilities.length ? (
                         <Text style={styles.muted}>Данные прокачки для этого героя пока не указаны.</Text>
                     ) : (
                         <Panel contentStyle={styles.tablePanel}>
@@ -127,7 +155,13 @@ export const BuildScreen = () => {
                         </Panel>
                     )}
                     <Text style={styles.heading}>ТАЛАНТЫ</Text>
-                    {!build.talents.length ? (
+                    {build.matchHistory &&
+                        build.matchHistory.talents.map((talent) => (
+                            <Text key={talent.order} style={styles.historyText}>
+                                #{talent.order} · {talent.name?.replace(/_/g, ' ') ?? 'Талант #' + talent.id}
+                            </Text>
+                        ))}
+                    {build.matchHistory?.talents.length ? null : !build.talents.length ? (
                         <Text style={styles.muted}>Таланты не указаны.</Text>
                     ) : (
                         <Panel contentStyle={styles.talents}>
@@ -144,19 +178,27 @@ export const BuildScreen = () => {
                             ))}
                         </Panel>
                     )}
-                    <Text style={styles.disclaimer}>Демонстрационная сборка · Состав уточняется с бэкендом</Text>
+                    <Text style={styles.disclaimer}>
+                        {env.useMockApi
+                            ? 'Демонстрационная сборка'
+                            : 'История матча, а не рекомендуемая сборка. Номер выбора не означает уровень героя.'}
+                    </Text>
                 </>
             )}
         </Screen>
     );
 };
 const styles = StyleSheet.create({
+    history: { gap: 8 },
+    historyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    historyImage: { width: 36, height: 30, borderRadius: 4 },
+    historyText: { flexShrink: 1, fontSize: 12, lineHeight: 20 },
     patch: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     muted: { color: colors.textSecondary, fontSize: 12 },
     version: { marginLeft: 'auto', fontSize: 13, fontWeight: '700' },
     heading: { fontWeight: '700', fontSize: 12, marginTop: 19, marginBottom: 10 },
-    items: { flexDirection: 'row', gap: 7 },
-    item: { flex: 1, aspectRatio: 1.1, borderWidth: 1, borderColor: colors.border, borderRadius: 6 },
+    items: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+    item: { width: 44, aspectRatio: 1.1, borderWidth: 1, borderColor: colors.border, borderRadius: 6 },
     purchase: { flexDirection: 'row', justifyContent: 'space-between', gap: 3 },
     purchaseItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
     smallItem: { flex: 1, aspectRatio: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 5 },

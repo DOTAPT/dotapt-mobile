@@ -1,8 +1,10 @@
-import { ApiError, isEmptyScenario, mockOperation } from '@/api';
+import { env, ApiError, isEmptyScenario, mockOperation } from '@/api';
+import * as remote from './builds.http';
+
 import type { BuildDetails, BuildSummary } from '../types/build';
 
 const names = ['Quas-Wex Roamer', 'Exort Damage Carry', 'Fast Aghanim Support'];
-export const getHeroBuilds = (heroId: number): Promise<BuildSummary[]> =>
+const mockGetHeroBuilds = (heroId: number): Promise<BuildSummary[]> =>
     mockOperation('builds.list', () =>
         isEmptyScenario()
             ? []
@@ -14,7 +16,7 @@ export const getHeroBuilds = (heroId: number): Promise<BuildSummary[]> =>
                   patch: '7.36c',
               })),
     );
-export const getBuild = (id: string): Promise<BuildDetails> =>
+const mockGetBuild = (id: string): Promise<BuildDetails> =>
     mockOperation('builds.details', () => {
         const [heroText, buildText] = id.split(':');
         const heroId = Number(heroText),
@@ -108,3 +110,7 @@ export const getBuild = (id: string): Promise<BuildDetails> =>
                       ],
         };
     });
+
+export const getHeroBuilds = env.useMockApi ? mockGetHeroBuilds : remote.getHeroBuilds;
+
+export const getBuild = env.useMockApi ? mockGetBuild : remote.getBuild;

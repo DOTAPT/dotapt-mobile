@@ -7,12 +7,12 @@ export const HeroImage = ({
     style,
     label,
 }: {
-    source?: number;
+    source?: number | string;
     style?: StyleProp<ImageStyle>;
     label: string;
 }) => {
-    const [failed, setFailed] = useState(false);
-    return !source || failed ? (
+    const [failedSource, setFailedSource] = useState<number | string>();
+    return !source || source === failedSource ? (
         <View accessibilityLabel={`${label}: изображение недоступно`} style={[styles.fallback, style]}>
             <Icon name="shield" />
         </View>
@@ -24,7 +24,7 @@ export const HeroImage = ({
             contentFit="cover"
             cachePolicy="memory-disk"
             transition={120}
-            onError={() => setFailed(true)}
+            onError={() => setFailedSource(source)}
         />
     );
 };

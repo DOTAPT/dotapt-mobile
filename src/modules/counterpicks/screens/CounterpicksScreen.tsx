@@ -1,3 +1,4 @@
+import { env } from '@/api';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -148,9 +149,14 @@ export const CounterpicksScreen = () => {
                                                 {hero?.name ?? `Герой #${result.heroId}`}
                                             </Text>
                                             <Text style={styles.stat}>
-                                                Победы: {result.winRate === null ? 'нет данных' : `${result.winRate}%`}{' '}
+                                                Победы:{' '}
+                                                {result.winRate == null
+                                                    ? 'нет данных'
+                                                    : `${result.winRate.toFixed(1)}%`}{' '}
                                                 · Частота выбора:{' '}
-                                                {result.pickRate === null ? 'нет данных' : `${result.pickRate}%`}
+                                                {result.pickRate == null
+                                                    ? 'нет данных'
+                                                    : `${result.pickRate.toFixed(1)}%`}
                                             </Text>
                                         </View>
                                         <Icon name="chevron" size={17} />
@@ -158,7 +164,8 @@ export const CounterpicksScreen = () => {
                                 );
                             })}
                             <Text style={styles.metadata}>
-                                Демо-статистика · Патч {result.patch ?? 'не указан'} · Получено:{' '}
+                                {env.useMockApi ? 'Демо-статистика' : 'Статистика OpenDota'} · Патч{' '}
+                                {result.patch ?? 'не указан'} · Получено:{' '}
                                 {new Date(result.fetchedAt).toLocaleTimeString('ru-RU', {
                                     hour: '2-digit',
                                     minute: '2-digit',

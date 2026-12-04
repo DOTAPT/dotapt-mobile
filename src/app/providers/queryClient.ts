@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { QueryClient, type Query } from '@tanstack/react-query';
-import { ApiError, env } from '@/api';
+import { env } from '@/api';
 
 export const queryClient = new QueryClient({
     defaultOptions: {
@@ -9,7 +9,7 @@ export const queryClient = new QueryClient({
             staleTime: 5 * 60 * 1000,
             gcTime: 24 * 60 * 60 * 1000,
             networkMode: env.useMockApi ? 'always' : 'online',
-            retry: (count, error) => count < 1 && !(error instanceof ApiError && error.kind !== 'network'),
+            retry: false,
         },
         mutations: { retry: false, networkMode: env.useMockApi ? 'always' : 'online' },
     },

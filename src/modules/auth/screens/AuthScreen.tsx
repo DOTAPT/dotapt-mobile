@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { errorMessage } from '@/api';
+import { env, errorMessage } from '@/api';
 import { Screen } from '@/shared/components/Screen';
 import { Brand } from '@/shared/components/Header';
 import { Notice } from '@/shared/components/Feedback';
@@ -46,11 +46,19 @@ export const AuthScreen = () => {
     });
     const submit = () => {
         const next: Record<string, string> = {};
+        if (mode === 'register' && identifier.trim().length > 64) next.identifier = 'Не более 64 символов.';
+        if (
+            Array.from(password).reduce((bytes, char) => {
+                const code = char.codePointAt(0)!;
+                return bytes + (code <= 0x7f ? 1 : code <= 0x7ff ? 2 : code <= 0xffff ? 3 : 4);
+            }, 0) > 72
+        )
+            next.password = 'Пароль не должен превышать 72 байта.';
         if (!identifier.trim()) next.identifier = mode === 'login' ? 'Введите email или логин.' : 'Введите логин.';
         if (mode === 'register' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
             next.email = 'Введите корректный email.';
         if (!password) next.password = 'Введите пароль.';
-        else if (mode === 'register' && password.length < 6) next.password = 'Не менее 6 символов.';
+        else if (mode === 'register' && password.length < 8) next.password = 'Не менее 8 символов.';
         setErrors(next);
         setSuccess('');
         mutation.reset();
@@ -131,7 +139,7 @@ export const AuthScreen = () => {
                         {mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти'}
                     </Text>
                 </Pressable>
-                <Text style={styles.demo}>Демо: player@dotapt.app / Demo123!</Text>
+                {env.useMockApi && <Text style={styles.demo}>Демо: player@dotapt.app / Demo123!</Text>}
             </View>
         </Screen>
     );

@@ -1,8 +1,9 @@
+import { env } from '../config/env';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 export type Credentials = { accessToken: string; refreshToken: string; userId: string };
-const key = 'dotapt.session.v1';
+const key = env.useMockApi ? 'dotapt.session.v1' : 'dotapt.session.http.v1';
 let webSession: Credentials | null = null;
 
 export const credentialsStorage = {

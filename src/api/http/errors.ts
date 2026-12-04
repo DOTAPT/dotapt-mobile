@@ -1,4 +1,5 @@
-export type ApiErrorKind = 'network' | 'validation' | 'unauthorized' | 'conflict' | 'not-found' | 'configuration';
+export type ApiErrorKind =
+    'forbidden' | 'network' | 'validation' | 'unauthorized' | 'conflict' | 'not-found' | 'configuration';
 
 export class ApiError extends Error {
     constructor(

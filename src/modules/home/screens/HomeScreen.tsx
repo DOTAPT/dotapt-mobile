@@ -1,3 +1,4 @@
+import { env } from '@/api';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -47,7 +48,7 @@ export const HomeScreen = () => {
                             <Divider />
                         </Panel>
                     </View>
-                    <Text style={styles.demo}>Демонстрационные данные</Text>
+                    {env.useMockApi && <Text style={styles.demo}>Демонстрационные данные</Text>}
                     <Pressable onPress={() => setPatches(true)} accessibilityRole="button" style={styles.link}>
                         <Text style={styles.linkText}>Сведения о патчах</Text>
                     </Pressable>
