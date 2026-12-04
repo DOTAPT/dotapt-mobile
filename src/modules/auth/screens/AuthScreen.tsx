@@ -136,7 +136,7 @@ export const AuthScreen = () => {
                     style={styles.switch}
                 >
                     <Text style={styles.switchText}>
-                        {mode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти'}
+                        {mode === 'login' ? 'Нет аккаунта? <Зарегистрироваться' : 'Уже есть аккаунт? Войти'}
                     </Text>
                 </Pressable>
                 {env.useMockApi && <Text style={styles.demo}>Демо: player@dotapt.app / Demo123!</Text>}

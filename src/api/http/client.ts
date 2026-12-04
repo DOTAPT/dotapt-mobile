@@ -95,6 +95,16 @@ httpClient.interceptors.response.use(
 );
 
 function normalize(error: unknown): never {
+    if (isAxiosError(error)) {
+        console.log('[API ERROR]', {
+            message: error.message,
+            code: error.code,
+            baseURL: error.config?.baseURL,
+            url: error.config?.url,
+            status: error.response?.status,
+            data: error.response?.data,
+        });
+    } // log
     if (error instanceof ApiError) throw error;
     if (!isAxiosError(error)) throw new ApiError('Не удалось выполнить запрос.');
     const status = error.response?.status;
