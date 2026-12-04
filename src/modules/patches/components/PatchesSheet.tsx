@@ -1,7 +1,8 @@
+import { env, errorMessage } from '@/api';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
-import { errorMessage } from '@/api';
+
 import { Screen } from '@/shared/components/Screen';
 import { Header } from '@/shared/components/Header';
 import { EmptyState, ErrorState, Loading, Notice } from '@/shared/components/Feedback';
@@ -37,7 +38,7 @@ export const PatchesSheet = ({ visible, onClose }: { visible: boolean; onClose: 
         <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
             <Screen auth>
                 <Header title="Сведения о патчах" onBack={onClose} />
-                <Notice text="Демонстрационные версии. Актуальные сведения будут поступать с бэкенда." />
+                {env.useMockApi && <Notice text="Демонстрационные версии." />}
                 {!!feedback && <Notice text={feedback} error />}
                 {query.isPending ? (
                     <Loading />

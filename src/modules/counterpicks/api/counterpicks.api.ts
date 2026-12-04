@@ -1,6 +1,8 @@
-import { ApiError, isEmptyScenario, mockOperation } from '@/api';
+import { env, ApiError, isEmptyScenario, mockOperation } from '@/api';
+import * as remote from './counterpicks.http';
+
 import type { Recommendations } from '../types/counterpick';
-export const getRecommendations = (ids: number[]): Promise<Recommendations> =>
+const mockGetRecommendations = (ids: number[]): Promise<Recommendations> =>
     mockOperation('counterpicks.recommend', () => {
         if (ids.length < 1 || ids.length > 5 || new Set(ids).size !== ids.length)
             throw new ApiError('Выберите от 1 до 5 разных героев.', 'validation');
@@ -21,3 +23,5 @@ export const getRecommendations = (ids: number[]): Promise<Recommendations> =>
             sourceUpdatedAt: null,
         };
     });
+
+export const getRecommendations = env.useMockApi ? mockGetRecommendations : remote.getRecommendations;

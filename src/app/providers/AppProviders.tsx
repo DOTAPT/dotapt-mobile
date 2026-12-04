@@ -6,7 +6,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { env } from '@/api';
+import { env, setSessionHandlers } from '@/api';
 import { useAuthStore } from '@/modules/auth';
 import { useDraftStore } from '@/modules/counterpicks';
 import { Loading } from '@/shared/components/Feedback';
@@ -30,8 +30,21 @@ export const AppProviders = ({ children }: PropsWithChildren) => {
                 void queryClient.cancelQueries({ predicate }).then(() => queryClient.removeQueries({ predicate }));
             }
         });
+        setSessionHandlers({
+            expired: () =>
+                useAuthStore.setState((state) => ({
+                    session: null,
+                    status: 'guest',
+                    navigationVersion: state.navigationVersion + 1,
+                    notice: 'Сессия завершена. Войдите снова.',
+                })),
+            renewed: (session) => {
+                if (useAuthStore.getState().session?.userId === session.userId) useAuthStore.setState({ session });
+            },
+        });
         void useAuthStore.getState().restore();
         return () => {
+            setSessionHandlers(undefined);
             appState.remove();
             network();
             auth();
@@ -46,7 +59,7 @@ export const AppProviders = ({ children }: PropsWithChildren) => {
                     persistOptions={{
                         persister: publicCachePersister,
                         maxAge: 24 * 60 * 60 * 1000,
-                        buster: 'dotapt-assets-v1',
+                        buster: 'dotapt-api-v2-' + env.apiUrl,
                         dehydrateOptions: {
                             shouldDehydrateQuery: shouldPersistQuery,
                         },

@@ -72,7 +72,7 @@ export const ProfileScreen = () => {
                                     label="Имя пользователя"
                                     icon="user"
                                     value={username}
-                                    maxLength={32}
+                                    maxLength={64}
                                     onChangeText={setUsername}
                                     editable={!update.isPending}
                                 />
@@ -133,10 +133,6 @@ export const ProfileScreen = () => {
                             <Text>{exiting ? 'Выходим…' : 'Выйти'}</Text>
                         </Panel>
                         {!!feedback && <Notice text={feedback} />}
-                        <Panel accent={false} contentStyle={styles.note}>
-                            <Icon name="info" />
-                            <Text style={styles.noteText}>Редактирование профиля происходит на этом экране.</Text>
-                        </Panel>
                     </View>
                 </>
             )}

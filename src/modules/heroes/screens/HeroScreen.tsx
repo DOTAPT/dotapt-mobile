@@ -114,7 +114,10 @@ export const HeroScreen = () => {
                                             Сборка {index + 1}: {build.name}
                                         </Text>
                                         <Text style={styles.meta}>
-                                            Винрейт {build.winRate ?? '—'}% · Патч {build.patch ?? 'не указан'}
+                                            {build.winRate == null
+                                                ? 'Винрейт не указан'
+                                                : `Винрейт ${build.winRate.toFixed(1)}%`}{' '}
+                                            · Патч {build.patch ?? 'не указан'}
                                         </Text>
                                     </View>
                                     <Icon name="chevron" size={18} />

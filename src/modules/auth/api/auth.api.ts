@@ -1,9 +1,10 @@
-import { ApiError, mockOperation, type Credentials } from '@/api';
-import { getMockProfile, mockLogin, mockRegister } from './auth.mock';
+import * as remote from './auth.http';
+import { ApiError, env, mockOperation, type Credentials } from '@/api';
+import { getMockProfile, mockLogin as loginFixture, mockRegister as registerFixture } from './auth.mock';
 import type { LoginInput, RegisterInput, RegisterResult } from '../types/auth';
 
-export const login = (input: LoginInput): Promise<Credentials> => mockOperation('auth.login', () => mockLogin(input));
-export const register = (input: RegisterInput): Promise<RegisterResult> =>
+const mockLogin = (input: LoginInput): Promise<Credentials> => mockOperation('auth.login', () => loginFixture(input));
+const mockRegister = (input: RegisterInput): Promise<RegisterResult> =>
     mockOperation('auth.register', () => {
         if (
             !input.username.trim() ||
@@ -12,20 +13,30 @@ export const register = (input: RegisterInput): Promise<RegisterResult> =>
         ) {
             throw new ApiError('Проверьте логин, email и пароль (не менее 6 символов).', 'validation');
         }
-        return mockRegister(input);
+        return registerFixture(input);
     });
-export const getSession = (credentials: Credentials): Promise<Credentials> =>
+const mockGetSession = (credentials: Credentials): Promise<Credentials> =>
     mockOperation('auth.session', async () => {
         if (credentials.accessToken !== `demo-access:${credentials.userId}`)
             throw new ApiError('Войдите снова.', 'unauthorized');
         await getMockProfile(credentials.userId);
         return credentials;
     });
-export const refreshSession = (credentials: Credentials): Promise<Credentials> =>
+const mockRefreshSession = (credentials: Credentials): Promise<Credentials> =>
     mockOperation('auth.refresh', async () => {
         if (credentials.refreshToken !== `demo-refresh:${credentials.userId}`)
             throw new ApiError('Войдите снова.', 'unauthorized');
         await getMockProfile(credentials.userId);
         return { ...credentials, accessToken: `demo-access:${credentials.userId}` };
     });
-export const logout = (): Promise<void> => mockOperation('auth.logout', () => undefined);
+const mockLogout = (): Promise<void> => mockOperation('auth.logout', () => undefined);
+
+export const login = env.useMockApi ? mockLogin : remote.login;
+
+export const register = env.useMockApi ? mockRegister : remote.register;
+
+export const getSession = env.useMockApi ? mockGetSession : remote.getSession;
+
+export const refreshSession = env.useMockApi ? mockRefreshSession : remote.refreshSession;
+
+export const logout = env.useMockApi ? mockLogout : remote.logout;
