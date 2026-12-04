@@ -1,3 +1,4 @@
+
 import { env } from '@/api';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -21,6 +22,7 @@ export const CounterpicksScreen = () => {
     const heroes = useHeroes();
     const draft = useDraftStore();
     const client = useQueryClient();
+
     const result = draft.resultIds
         ? client.getQueryData<Recommendations>([
               'private',
@@ -29,21 +31,30 @@ export const CounterpicksScreen = () => {
               ...[...draft.resultIds].sort((a, b) => a - b),
           ])
         : null;
+
+    const sortedHeroes = [...(result?.heroes ?? [])].sort(
+        (a, b) => (b.winRate ?? -1) - (a.winRate ?? -1) || (b.pickRate ?? -1) - (a.pickRate ?? -1),
+    );
+
     const recommend = async () => {
         if (!session || draft.loading || !draft.selectedIds.length) return;
+
         const requestId = draft.begin();
         const ids = [...draft.selectedIds];
+
         try {
             await client.fetchQuery({
                 queryKey: ['private', session.userId, 'recommendations', ...[...ids].sort((a, b) => a - b)],
                 queryFn: () => getRecommendations(ids),
                 staleTime: 15 * 60 * 1000,
             });
+
             draft.resolve(requestId);
         } catch (error) {
             draft.reject(requestId, error);
         }
     };
+
     return (
         <Screen>
             <Header title="Подбор контрпиков" />
@@ -63,6 +74,7 @@ export const CounterpicksScreen = () => {
                         {Array.from({ length: 5 }, (_, index) => {
                             const id = draft.selectedIds[index],
                                 hero = heroes.data.find((entry) => entry.id === id);
+
                             return (
                                 <Panel
                                     key={index}
@@ -111,8 +123,11 @@ export const CounterpicksScreen = () => {
                             />
                         </View>
                     </View>
+
                     <Divider />
+
                     <Text style={styles.resultsHeading}>Рекомендуемые герои</Text>
+
                     {draft.loading ? (
                         <Loading label="Подбираем героев…" />
                     ) : draft.error ? (
@@ -130,8 +145,10 @@ export const CounterpicksScreen = () => {
                                     message="Попробуйте другой состав."
                                 />
                             )}
-                            {result.heroes.map((result) => {
+
+                            {sortedHeroes.map((result) => {
                                 const hero = heroes.data.find((entry) => entry.id === result.heroId);
+
                                 return (
                                     <Panel
                                         key={result.heroId}
@@ -163,6 +180,7 @@ export const CounterpicksScreen = () => {
                                     </Panel>
                                 );
                             })}
+
                             <Text style={styles.metadata}>
                                 {env.useMockApi ? 'Демо-статистика' : 'Статистика OpenDota'} · Патч{' '}
                                 {result.patch ?? 'не указан'} · Получено:{' '}
@@ -173,9 +191,11 @@ export const CounterpicksScreen = () => {
                             </Text>
                         </>
                     )}
+
                     {!!heroes.error && (
                         <Notice text="Не удалось обновить каталог. Используется сохранённая версия." error />
                     )}
+
                     <HeroPicker
                         visible={picker}
                         selectedIds={draft.selectedIds}
@@ -187,6 +207,7 @@ export const CounterpicksScreen = () => {
         </Screen>
     );
 };
+
 const styles = StyleSheet.create({
     labels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 8 },
     heading: { fontWeight: '700', fontSize: 14 },
