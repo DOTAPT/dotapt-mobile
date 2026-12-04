@@ -39,5 +39,6 @@ yarn-error.*
 app-example
 
 # local files maintained by a separate contributor
-/tests/
+/tests/*
+!/tests/components/
 /jest.config.js
