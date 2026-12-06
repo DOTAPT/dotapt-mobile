@@ -1,3 +1,4 @@
+
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -11,6 +12,7 @@ import { useSectionNavigation } from '@/shared/hooks/useAppNavigation';
 import { colors } from '@/styles';
 import { env } from '@/api';
 import { useBuild } from '../hooks/useBuilds';
+
 export const BuildScreen = () => {
     const {
         params: { buildId },
@@ -19,6 +21,7 @@ export const BuildScreen = () => {
     const session = useAuthStore((state) => state.session);
     const query = useBuild(buildId);
     const build = query.data;
+
     return (
         <Screen>
             <Header title={build?.name ?? 'Сборка'} onBack={() => navigation.goBack()} />
@@ -40,26 +43,29 @@ export const BuildScreen = () => {
                         <Text style={styles.muted}>Версия патча:</Text>
                         <Text style={styles.version}>{build.patch ?? 'Нет данных'}</Text>
                     </Panel>
+
                     <Text style={styles.heading}>ПРЕДМЕТЫ</Text>
                     {!build.items.length ? (
                         <EmptyState title="Предметы не указаны" />
                     ) : (
                         <View style={styles.items}>
                             {build.items
-                                .filter(
-                                    (item, index, list) => list.findIndex((entry) => entry.id === item.id) === index,
-                                )
+                                .filter((item, index, list) => list.findIndex((entry) => entry.id === item.id) === index)
                                 .map((item) => (
                                     <Image
                                         key={item.id}
                                         source={item.image}
                                         accessibilityLabel={item.name}
                                         cachePolicy="memory-disk"
+                                        contentFit="contain"
+                                        onLoad={() => console.log('[BUILD GRID] loaded:', item.id)}
+                                        onError={(event) => console.log('[BUILD GRID] error:', item.id, event.error)}
                                         style={styles.item}
                                     />
                                 ))}
                         </View>
                     )}
+
                     <Text style={styles.heading}>ПОРЯДОК ПОКУПКИ</Text>
                     {!build.items.length ? (
                         <Text style={styles.muted}>Нет данных</Text>
@@ -74,6 +80,7 @@ export const BuildScreen = () => {
                                         source={item.image}
                                         accessibilityLabel={`${index + 1}. ${item.name}`}
                                         cachePolicy="memory-disk"
+                                        contentFit="contain"
                                         style={build.matchHistory ? styles.historyImage : styles.smallItem}
                                     />
                                     {build.matchHistory ? (
@@ -93,6 +100,7 @@ export const BuildScreen = () => {
                             ))}
                         </View>
                     )}
+
                     <Text style={styles.heading}>
                         {build.matchHistory ? 'ПОРЯДОК ВЫБОРА СПОСОБНОСТЕЙ' : 'ПРОКАЧКА СПОСОБНОСТЕЙ'}
                     </Text>
@@ -154,6 +162,7 @@ export const BuildScreen = () => {
                             </ScrollView>
                         </Panel>
                     )}
+
                     <Text style={styles.heading}>ТАЛАНТЫ</Text>
                     {build.matchHistory &&
                         build.matchHistory.talents.map((talent) => (
@@ -178,6 +187,7 @@ export const BuildScreen = () => {
                             ))}
                         </Panel>
                     )}
+
                     <Text style={styles.disclaimer}>
                         {env.useMockApi
                             ? 'Демонстрационная сборка'
@@ -188,20 +198,42 @@ export const BuildScreen = () => {
         </Screen>
     );
 };
+
 const styles = StyleSheet.create({
     history: { gap: 8 },
     historyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    historyImage: { width: 36, height: 30, borderRadius: 4 },
+    historyImage: {
+        width: 36,
+        aspectRatio: 88 / 64,
+        borderRadius: 4,
+    },
     historyText: { flexShrink: 1, fontSize: 12, lineHeight: 20 },
     patch: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     muted: { color: colors.textSecondary, fontSize: 12 },
     version: { marginLeft: 'auto', fontSize: 13, fontWeight: '700' },
     heading: { fontWeight: '700', fontSize: 12, marginTop: 19, marginBottom: 10 },
-    items: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-    item: { width: 44, aspectRatio: 1.1, borderWidth: 1, borderColor: colors.border, borderRadius: 6 },
+    items: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
+        gap: 7,
+    },
+    item: {
+        width: 44,
+        height: 32,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 6,
+    },
     purchase: { flexDirection: 'row', justifyContent: 'space-between', gap: 3 },
     purchaseItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
-    smallItem: { flex: 1, aspectRatio: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 5 },
+    smallItem: {
+        flex: 1,
+        aspectRatio: 88 / 64,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: 5,
+    },
     tablePanel: { padding: 8 },
     tableRow: { flexDirection: 'row', alignItems: 'center' },
     abilityLabel: {
