@@ -32,9 +32,7 @@ export const CounterpicksScreen = () => {
           ])
         : null;
 
-    const sortedHeroes = [...(result?.heroes ?? [])].sort(
-        (a, b) => (b.winRate ?? -1) - (a.winRate ?? -1) || (b.pickRate ?? -1) - (a.pickRate ?? -1),
-    );
+    const sortedHeroes = result?.heroes ?? [];
 
     const recommend = async () => {
         if (!session || draft.loading || !draft.selectedIds.length) return;
@@ -166,14 +164,8 @@ export const CounterpicksScreen = () => {
                                                 {hero?.name ?? `Герой #${result.heroId}`}
                                             </Text>
                                             <Text style={styles.stat}>
-                                                Победы:{' '}
-                                                {result.winRate == null
-                                                    ? 'нет данных'
-                                                    : `${result.winRate.toFixed(1)}%`}{' '}
-                                                · Частота выбора:{' '}
-                                                {result.pickRate == null
-                                                    ? 'нет данных'
-                                                    : `${result.pickRate.toFixed(1)}%`}
+                                                Средний винрейт против выбранных героев:{' '}
+                                                {(50 + result.score / 2).toFixed(1)}%
                                             </Text>
                                         </View>
                                         <Icon name="chevron" size={17} />
