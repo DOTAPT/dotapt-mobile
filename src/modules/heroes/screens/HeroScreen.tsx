@@ -113,11 +113,18 @@ export const HeroScreen = () => {
                                         <Text style={styles.buildName}>
                                             Сборка {index + 1}: {build.name}
                                         </Text>
+
                                         <Text style={styles.meta}>
-                                            {build.winRate == null
-                                                ? 'Винрейт не указан'
-                                                : `Винрейт ${build.winRate.toFixed(1)}%`}{' '}
-                                            · Патч {build.patch ?? 'не указан'}
+                                            <Text
+                                                style={[
+                                                    styles.meta,
+                                                    build.won === true && styles.won,
+                                                    build.won === false && styles.lost,
+                                                ]}
+                                            >
+                                                {build.won == null ? 'Результат неизвестен' : build.won ? 'Победа' : 'Поражение'}
+                                            </Text>
+                                            {' · '}Патч {build.patch ?? 'не указан'}
                                         </Text>
                                     </View>
                                     <Icon name="chevron" size={18} />
@@ -143,4 +150,6 @@ const styles = StyleSheet.create({
     number: { backgroundColor: '#FFFFFF0B', padding: 8, borderRadius: 5, color: colors.textSecondary },
     buildName: { fontSize: 12, fontWeight: '600' },
     meta: { color: colors.textSecondary, fontSize: 10, lineHeight: 16 },
+    won: { color: '#65B881' },
+    lost: { color: '#E06464' },
 });

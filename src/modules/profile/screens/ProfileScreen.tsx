@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+
+import { useEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { AuthPrompt, useAuthStore } from '@/modules/auth';
 import { HeroImage, useHeroes } from '@/modules/heroes';
 import { useFavorites } from '@/modules/favorites';
@@ -12,6 +13,8 @@ import { useSectionNavigation } from '@/shared/hooks/useAppNavigation';
 import { colors } from '@/styles';
 import { useProfile, useUpdateProfile } from '../hooks/useProfile';
 
+const SAVE_NOTICE_DURATION = 3000;
+
 export const ProfileScreen = () => {
     const signOutNotice = useAuthStore((state) => state.notice);
     const navigation = useSectionNavigation();
@@ -21,12 +24,43 @@ export const ProfileScreen = () => {
         favorites = useFavorites(),
         update = useUpdateProfile(),
         heroes = useHeroes();
+
     const [editing, setEditing] = useState(false),
         [username, setUsername] = useState(''),
         [exiting, setExiting] = useState(false);
+
     const [feedback, setFeedback] = useState('');
+    const [saved, setSaved] = useState(false);
+    const [saveProgress] = useState(() => new Animated.Value(1));
+
+    useEffect(() => {
+        if (!saved) return;
+
+        saveProgress.setValue(1);
+
+        const animation = Animated.timing(saveProgress, {
+            toValue: 0,
+            duration: SAVE_NOTICE_DURATION,
+            easing: Easing.linear,
+            useNativeDriver: false,
+        });
+
+        animation.start();
+
+        const timeout = setTimeout(() => {
+            setSaved(false);
+        }, SAVE_NOTICE_DURATION);
+
+        return () => {
+            clearTimeout(timeout);
+            animation.stop();
+        };
+    }, [saved, saveProgress]);
+
     const exit = async () => {
+        setSaved(false);
         setExiting(true);
+
         try {
             await signOut();
         } catch {
@@ -35,9 +69,11 @@ export const ProfileScreen = () => {
             setExiting(false);
         }
     };
+
     return (
         <Screen>
             <Header title="Профиль" />
+
             {!session ? (
                 <>
                     <AuthPrompt message="Сохраните любимых героев и получите доступ к подбору и сборкам." />
@@ -54,6 +90,7 @@ export const ProfileScreen = () => {
                         error={profile.error}
                         retry={() => void profile.refetch()}
                     />
+
                     <Panel contentStyle={styles.profile}>
                         <HeroImage
                             source={heroes.data?.find((hero) => hero.id === 67)?.image}
@@ -65,6 +102,7 @@ export const ProfileScreen = () => {
                             <Text style={styles.email}>{profile.data.email}</Text>
                         </View>
                     </Panel>
+
                     <View style={styles.actions}>
                         {editing ? (
                             <View style={styles.editForm}>
@@ -76,7 +114,9 @@ export const ProfileScreen = () => {
                                     onChangeText={setUsername}
                                     editable={!update.isPending}
                                 />
+
                                 {update.isError && <Notice text={errorMessage(update.error)} error />}
+
                                 <Button
                                     title="Сохранить"
                                     disabled={!username.trim()}
@@ -85,11 +125,14 @@ export const ProfileScreen = () => {
                                         update.mutate(username, {
                                             onSuccess: () => {
                                                 setEditing(false);
-                                                setFeedback('Профиль сохранён.');
+                                                setFeedback('');
+                                                saveProgress.setValue(1);
+                                                setSaved(true);
                                             },
                                         })
                                     }
                                 />
+
                                 <Button
                                     title="Отмена"
                                     secondary
@@ -107,6 +150,7 @@ export const ProfileScreen = () => {
                                     setUsername(profile.data.username);
                                     setEditing(true);
                                     setFeedback('');
+                                    setSaved(false);
                                     update.reset();
                                 }}
                             >
@@ -115,15 +159,18 @@ export const ProfileScreen = () => {
                                 <Icon name="chevron" size={17} />
                             </Panel>
                         )}
+
                         <Panel contentStyle={styles.row} onPress={() => navigation.navigate('Favorites')}>
                             <Icon name="heart" />
                             <Text style={styles.flex}>Избранное</Text>
                             <Text style={styles.count}>{favorites.data?.length ?? '—'}</Text>
                             <Icon name="chevron" size={17} />
                         </Panel>
+
                         {favorites.isError && (
                             <ErrorState error={favorites.error} retry={() => void favorites.refetch()} />
                         )}
+
                         <Panel
                             contentStyle={styles.row}
                             disabled={exiting || update.isPending}
@@ -132,13 +179,37 @@ export const ProfileScreen = () => {
                             <Icon name="logout" />
                             <Text>{exiting ? 'Выходим…' : 'Выйти'}</Text>
                         </Panel>
+
                         {!!feedback && <Notice text={feedback} />}
+
+                        {saved && (
+                            <Panel accent={false} contentStyle={styles.savedNotice}>
+                                <View pointerEvents="none" style={styles.savedTrack}>
+                                    <Animated.View
+                                        style={[
+                                            styles.savedProgress,
+                                            {
+                                                width: saveProgress.interpolate({
+                                                    inputRange: [0, 1],
+                                                    outputRange: ['0%', '100%'],
+                                                }),
+                                            },
+                                        ]}
+                                    />
+                                </View>
+
+                                <Text accessibilityLiveRegion="polite" style={styles.savedText}>
+                                    Профиль сохранён.
+                                </Text>
+                            </Panel>
+                        )}
                     </View>
                 </>
             )}
         </Screen>
     );
 };
+
 const styles = StyleSheet.create({
     profile: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 20 },
     flex: { flex: 1 },
@@ -151,4 +222,29 @@ const styles = StyleSheet.create({
     editForm: { gap: 12 },
     note: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16 },
     noteText: { flex: 1, fontSize: 12, fontStyle: 'italic', color: colors.textSecondary, textAlign: 'center' },
+
+    savedNotice: {
+        position: 'relative',
+        paddingVertical: 14,
+        overflow: 'hidden',
+    },
+    savedTrack: {
+        position: 'absolute',
+        top: 4,
+        bottom: 4,
+        left: 4,
+        right: 4,
+        borderRadius: 6,
+        overflow: 'hidden',
+    },
+    savedProgress: {
+        height: '100%',
+        backgroundColor: 'rgba(34, 197, 94, 0.18)',
+    },
+    savedText: {
+        color: colors.text,
+        textAlign: 'center',
+        fontSize: 13,
+        fontWeight: '500',
+    },
 });

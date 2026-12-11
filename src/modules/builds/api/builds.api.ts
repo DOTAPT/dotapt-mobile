@@ -12,7 +12,7 @@ const mockGetHeroBuilds = (heroId: number): Promise<BuildSummary[]> =>
                   id: `${heroId}:${index + 1}`,
                   heroId,
                   name: heroId === 74 ? name : ['Основная сборка', 'Урон и контроль', 'Командная игра'][index],
-                  winRate: [52.4, 50.8, 49.1][index],
+                  won: index !== 1,
                   patch: '7.36c',
               })),
     );
@@ -27,7 +27,7 @@ const mockGetBuild = (id: string): Promise<BuildDetails> =>
             id,
             heroId,
             name: `Сборка ${index + 1}`,
-            winRate: 52.4,
+            won: index !== 1,
             patch: '7.36c',
             items: isEmptyScenario()
                 ? []

@@ -1,5 +1,20 @@
-export type BuildSummary = { id: string; heroId: number; name: string; winRate: number | null; patch: string | null };
-export type BuildItem = { id: string; name: string; image: number | string; order?: number; time?: number };
+
+export type BuildSummary = {
+    id: string;
+    heroId: number;
+    name: string;
+    won: boolean | null;
+    patch: string | null;
+};
+
+export type BuildItem = {
+    id: string;
+    name: string;
+    image: number | string;
+    order?: number;
+    time?: number;
+};
+
 export type BuildDetails = BuildSummary & {
     items: BuildItem[];
     matchHistory?: {
